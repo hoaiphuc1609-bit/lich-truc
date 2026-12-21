@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch trực cấp cứu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --navy: #14294b;
+    --vang: #ffef5a;
+    --xanh: #bfe3ff;
+    --tet: #e8483a;
+    --vien: #1d1d1d;
+    --mo: #5b6472;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 12px 10px 40px;
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    color: #111; background: #f4f5f7; font-size: 15px; line-height: 1.4;
+  }
+  .khung { max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 18px; text-align: center; margin: 6px 0 10px; color: var(--navy); }
+  h2 { font-size: 16px; margin: 0 0 8px; color: var(--navy); }
+  .the { background: #fff; border: 1px solid #d9dde3; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .chon-thang { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+  .chon-thang b { font-size: 17px; min-width: 170px; text-align: center; }
+  button {
+    font: inherit; border: 1px solid var(--navy); background: #fff; color: var(--navy);
+    border-radius: 8px; padding: 8px 14px; cursor: pointer;
+  }
+  button.chinh { background: var(--navy); color: #fff; font-weight: bold; }
+  button:disabled { opacity: .45; cursor: default; }
+  .trang-thai { text-align: center; padding: 6px 8px; border-radius: 8px; font-weight: bold; margin-bottom: 10px; }
+  .trang-thai.mo { background: #e3f4e6; color: #1d5b2a; }
+  .trang-thai.khoa { background: var(--navy); color: #ffe58a; }
+  table.lich { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; }
+  table.lich th { font-size: 13px; padding: 4px 2px; color: var(--mo); font-weight: bold; }
+  table.lich td { border: 1.5px solid var(--vien); text-align: center; padding: 0; vertical-align: middle; }
+  td.ngay { background: var(--vang); font-weight: bold; height: 30px; font-size: 15px; }
+  td.ten { height: 46px; font-weight: bold; font-size: 14px; padding: 3px 2px; word-break: break-word; }
+  td.ten.bam { cursor: pointer; }
+  td.ten.bam:hover { outline: 3px solid var(--navy); outline-offset: -3px; }
+  td.ten.doi { background: var(--xanh); }
+  td.ten small { display: block; font-weight: normal; font-size: 11px; color: #33475f; }
+  td.trong { background: #fafafa; }
+  .chip-hang { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .chip-hang > span { font-size: 13px; color: var(--mo); margin-right: 2px; }
+  button.chip { padding: 4px 9px; font-size: 13px; border-radius: 14px; border-color: #b9c2cf; }
+  button.chip.chon { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: bold; }
+  td.ten.cua-bs { box-shadow: inset 0 0 0 3px var(--navy); }
+  td.ten.mo-di { opacity: .3; }
+  .ds-ngay { margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ds-ngay button { padding: 4px 8px; font-size: 13px; border-color: #b9c2cf; text-align: left; }
+  .ds-ngay button.qua { opacity: .5; }
+  .ds-ngay button.le { border-color: var(--tet); }
+  ol.vong li.bam { cursor: pointer; }
+  ol.vong li.chon { background: var(--navy); color: #fff; border-color: var(--navy); }
+  ol.vong li.chon::before { color: #cfd8e6; }
+  ol.vong { margin: 6px 0; padding-left: 0; list-style: none; counter-reset: v; display: flex; flex-wrap: wrap; gap: 6px; }
+  ol.vong li { counter-increment: v; border: 1px solid #d9dde3; border-radius: 8px; padding: 4px 8px; font-weight: bold; font-size: 14px; }
+  ol.vong li::before { content: counter(v) ". "; color: var(--mo); font-weight: normal; }
+  td.ngay.tet { background: var(--tet); color: #fff; font-size: 13px; line-height: 1.2; }
+  td.ngay.tet small { display: block; font-size: 11px; }
+  td.ten.tet { background: #fff3f1; }
+  td.ten .trai { display: block; font-size: 12px; margin-top: 2px; padding-top: 2px; border-top: 1px dashed #c9a19b; }
+  td.hom-nay { box-shadow: inset 0 0 0 3px #1b7a34; }
+  .chu-giai { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--mo); margin-top: 8px; }
+  .o-mau { display: inline-block; width: 14px; height: 14px; border: 1px solid var(--vien); vertical-align: -2px; margin-right: 4px; }
+  .hinh-chot img { width: 100%; height: auto; border: 1px solid #c9ced6; border-radius: 6px; display: block; }
+  .hinh-chot p { margin: 6px 0 0; font-size: 13px; color: var(--mo); }
+  .nut-hang { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  a.nut { display: inline-block; text-decoration: none; border: 1px solid var(--navy); color: var(--navy); border-radius: 8px; padding: 8px 14px; background: #fff; }
+  ul.nhat-ky { list-style: none; margin: 0; padding: 0; }
+  ul.nhat-ky li { padding: 6px 0; border-top: 1px solid #eceef2; font-size: 14px; }
+  ul.nhat-ky li:first-child { border-top: 0; }
+  ul.nhat-ky span { color: var(--mo); font-size: 12px; display: block; }
+  label { display: block; font-weight: bold; margin: 10px 0 4px; font-size: 14px; }
+  select, input[type=text], input[type=email], input[type=password] {
+    width: 100%; font: inherit; padding: 9px 8px; border: 1px solid #9aa3b0; border-radius: 8px; background: #fff;
+  }
+  .lua-chon { display: flex; gap: 8px; margin-top: 6px; }
+  .lua-chon button { flex: 1; padding: 8px 6px; }
+  .lua-chon button.dang-chon { background: var(--navy); color: #fff; }
+  .dong-y { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-weight: normal; }
+  .dong-y input { width: 20px; height: 20px; margin-top: 1px; flex: none; }
+  .man-phu { position: fixed; inset: 0; background: rgba(10, 20, 40, .55); display: none; align-items: flex-start; justify-content: center; padding: 16px 10px; overflow: auto; z-index: 10; }
+  .man-phu.hien { display: flex; }
+  .hop { background: #fff; border-radius: 12px; padding: 14px; width: 100%; max-width: 440px; margin-top: 4vh; }
+  .hop.rong { max-width: 900px; }
+  .hop h2 { margin-bottom: 2px; }
+  .hop .phu { color: var(--mo); font-size: 13px; margin: 0; }
+  .bao-loi { color: #8a1c1c; background: #fdeaea; border-radius: 8px; padding: 8px; margin-top: 10px; display: none; }
+  .bao-loi.hien { display: block; }
+  .thong-bao { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 10px; display: none; z-index: 20; max-width: 92vw; text-align: center; }
+  .thong-bao.hien { display: block; }
+  .dang-tai { text-align: center; padding: 40px 10px; color: var(--mo); }
+  .ghi-chu { font-size: 13px; color: var(--mo); margin: 6px 0 0; }
+  @media (max-width: 560px) {
+    body { padding: 8px 4px 40px; }
+    .the { padding: 8px 6px; }
+    td.ten { font-size: 12px; height: 50px; }
+    td.ten .tt { display: none; }
+    td.ngay { font-size: 13px; }
+    table.lich td { border-width: 1px; }
+  }
+</style>
+</head>
+<body>
+<div class="khung">
+  <h1 id="tieuDe">Lịch trực cấp cứu</h1>
+  <div id="noiDung"><div class="dang-tai">Đang tải lịch…</div></div>
+</div>
+
+<div class="man-phu" id="manDoi"><div class="hop" id="hopDoi"></div></div>
+<div class="man-phu" id="manHinh"><div class="hop rong" id="hopHinh"></div></div>
+<div class="thong-bao" id="thongBao"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DL = null;          // dữ liệu máy chủ trả về
+  var thangChon = null;   // 'yyyy-MM'
+  var bsXem = '';         // bác sĩ đang xem ngày trực ('' = không chọn)
+  var THU = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  var THU_NGAN = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+  /* ---------- tiện ích ---------- */
+  function $(id) { return document.getElementById(id); }
+
+  function tao(the, thuocTinh, con) {
+    var e = document.createElement(the), k;
+    thuocTinh = thuocTinh || {};
+    for (k in thuocTinh) {
+      if (k === 'lop') e.className = thuocTinh[k];
+      else if (k === 'chu') e.textContent = thuocTinh[k];
+      else if (k === 'bam') e.addEventListener('click', thuocTinh[k]);
+      else e.setAttribute(k, thuocTinh[k]);
+    }
+    (con || []).forEach(function (c) { if (c) e.appendChild(c); });
+    return e;
+  }
+
+  function ngayUTC(s) { var p = s.split('-'); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function ngayNgan(s) { var p = s.split('-'); return (+p[2]) + '/' + (+p[1]); }
+  function ngayDu(s) { var p = s.split('-'); return (+p[2]) + '/' + (+p[1]) + '/' + p[0]; }
+  function thuCua(s) { return THU[ngayUTC(s).getUTCDay()]; }
+  function tenThang(th) { return 'Tháng ' + (+th.slice(5)) + ' năm ' + th.slice(0, 4); }
+
+  function nho(khoa, giaTri) {
+    try {
+      if (giaTri === undefined) return window.localStorage.getItem(khoa) || '';
+      window.localStorage.setItem(khoa, giaTri);
+    } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
+    return '';
+  }
+
+  function baoNhanh(chu) {
+    var e = $('thongBao');
+    e.textContent = chu;
+    e.classList.add('hien');
+    clearTimeout(baoNhanh.hen);
+    baoNhanh.hen = setTimeout(function () { e.classList.remove('hien'); }, 3500);
+  }
+
+  var MAY_CHU = 'https://script.google.com/macros/s/AKfycbyCBOtV38Let0apKrO728_LGI9pPZ0CIGa3yeNhWiwh_nvsZbGMJ7NHdXtghMryOCge/exec';
+
+  function goiMay(ten, thamSo, xong, hong) {
+    if (!(window.google && google.script && google.script.run)) {
+      // Trang mở từ GitHub Pages: gọi máy chủ không kèm cookie Google.
+      fetch(MAY_CHU, { method: 'POST', credentials: 'omit', redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ham: ten, thamSo: thamSo }) })
+        .then(function (r) { return r.json(); })
+        .then(function (k) { if (k.ok) xong(k.dl); else hong(k.loi); })
+        .catch(function (e) { hong('Không kết nối được máy chủ. Kiểm tra mạng rồi bấm Tải lại. (' + e.message + ')'); });
+      return;
+    }
+    var r = google.script.run
+      .withSuccessHandler(xong)
+      .withFailureHandler(function (e) { hong((e && e.message) ? e.message : String(e)); });
+    if (thamSo === undefined) r[ten](); else r[ten](thamSo);
+  }
+
+  function thangDangXem() {
+    for (var i = 0; i < DL.thang.length; i++) if (DL.thang[i].thang === thangChon) return DL.thang[i];
+    return DL.thang[0];
+  }
+
+  function luoiTuan(ngay) {
+    var tuan = [], hang = [null, null, null, null, null, null, null];
+    ngay.forEach(function (n) {
+      var cot = (ngayUTC(n.ngay).getUTCDay() + 6) % 7;
+      hang[cot] = n;
+      if (cot === 6) { tuan.push(hang); hang = [null, null, null, null, null, null, null]; }
+    });
+    if (hang.some(function (x) { return x; })) tuan.push(hang);
+    return tuan;
+  }
+
+  /* ---------- xem ngày trực của một bác sĩ ---------- */
+  function chonBsXem(ten) {
+    bsXem = (bsXem === ten) ? '' : ten;
+    ve();
+    if (bsXem && $('theNgayCuaBs')) $('theNgayCuaBs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function hangChonBs() {
+    return tao('div', { lop: 'chip-hang' }, [tao('span', { chu: 'Xem ngày trực của:' })].concat(DL.bacSi.map(function (b) {
+      return tao('button', { lop: 'chip' + (b.ten === bsXem ? ' chon' : ''), chu: b.ten.replace(/^Bs\.?\s+/, ''),
+        'aria-pressed': b.ten === bsXem ? 'true' : 'false', title: 'Xem các ngày trực của ' + b.ten,
+        bam: function () { chonBsXem(b.ten); } });
+    })));
+  }
+
+  function laNgayCua(n, ten) { return n.hienTai === ten || n.trai === ten; }
+
+  function theNgayCuaBs() {
+    var tong = 0, cacKhoi = [];
+    DL.thang.forEach(function (T) {
+      var ngay = T.ngay.filter(function (n) { return laNgayCua(n, bsXem); });
+      if (!ngay.length) return;
+      tong += ngay.filter(function (n) { return n.ngay >= DL.homNay; }).length;
+      cacKhoi.push(tao('b', { chu: tenThang(T.thang) + ' (' + ngay.length + ' ngày)' }));
+      cacKhoi.push(tao('div', { lop: 'ds-ngay' }, ngay.map(function (n) {
+        var vai = n.ghiChu ? ' · ' + n.ghiChu + (n.trai && n.trai !== n.hienTai ? (n.hienTai === bsXem ? ', trực cấp cứu' : ', trực trại') : '') : '';
+        var thay = !n.ghiChu && n.goc !== bsXem ? ' · trực thay ' + n.goc : '';
+        return tao('button', {
+          lop: (n.ngay < DL.homNay ? 'qua' : '') + (n.ghiChu ? ' le' : ''),
+          chu: thuCua(n.ngay) + ' ' + ngayNgan(n.ngay) + vai + thay,
+          title: 'Mở lịch ' + tenThang(T.thang).toLowerCase(),
+          bam: function () { thangChon = T.thang; ve(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        });
+      })));
+    });
+    var doiDi = [];
+    DL.thang.forEach(function (T) {
+      T.ngay.forEach(function (n) { if (!n.ghiChu && n.goc === bsXem && n.hienTai !== bsXem && n.ngay >= DL.homNay) doiDi.push(ngayNgan(n.ngay) + ' cho ' + n.hienTai); });
+    });
+    var cuoi = DL.thang[DL.thang.length - 1].thang;
+    return tao('div', { lop: 'the', id: 'theNgayCuaBs' }, [
+      tao('h2', { chu: 'Ngày trực của ' + bsXem }),
+      tao('p', { lop: 'ghi-chu', chu: 'Từ hôm nay đến hết ' + tenThang(cuoi).toLowerCase() + ': ' + tong + ' ngày trực, đã tính các lần đổi tua. Chạm vào một ngày để mở tháng đó; ngày đã qua in mờ.' }),
+      tao('div', {}, cacKhoi),
+      doiDi.length ? tao('p', { lop: 'ghi-chu', chu: 'Đã đổi đi: ' + doiDi.join('; ') + '.' }) : null,
+      tao('div', { lop: 'nut-hang' }, [tao('button', { chu: 'Bỏ chọn', bam: function () { chonBsXem(bsXem); } })])
+    ]);
+  }
+
+  /* ---------- vẽ trang ---------- */
+  function nhanDuLieu(dl) {
+    DL = dl;
+    if (!DL.thang.length) {
+      $('noiDung').replaceChildren(tao('div', { lop: 'dang-tai', chu: 'Chưa có lịch. Chủ bảng cần chạy “Cài đặt lần đầu”.' }));
+      return;
+    }
+    var co = DL.thang.some(function (t) { return t.thang === thangChon; });
+    if (!co) {
+      var hienTai = DL.homNay.slice(0, 7);
+      var t = DL.thang.filter(function (x) { return x.thang >= hienTai; })[0] || DL.thang[DL.thang.length - 1];
+      thangChon = t.thang;
+    }
+    ve();
+  }
+
+  function ve() {
+    var T = thangDangXem(), goc = $('noiDung');
+    $('tieuDe').textContent = DL.tieuDe;
+    var viTri = DL.thang.indexOf(T);
+    var khoi = [];
+
+    /* thẻ lịch */
+    var nutTruoc = tao('button', { chu: '‹', 'aria-label': 'Tháng trước', bam: function () { thangChon = DL.thang[viTri - 1].thang; ve(); } });
+    var nutSau = tao('button', { chu: '›', 'aria-label': 'Tháng sau', bam: function () { thangChon = DL.thang[viTri + 1].thang; ve(); } });
+    if (viTri === 0) nutTruoc.disabled = true;
+    if (viTri === DL.thang.length - 1) nutSau.disabled = true;
+
+    var trangThai = T.daKhoa
+      ? tao('div', { lop: 'trang-thai khoa', chu: 'Đã khóa từ ngày ' + ngayDu(T.ngayKhoa) + ', không đổi tua được nữa' })
+      : tao('div', { lop: 'trang-thai mo', chu: 'Đang mở đổi tua. Khóa từ ngày ' + ngayDu(T.ngayKhoa) });
+
+    var bang = tao('table', { lop: 'lich' });
+    bang.appendChild(tao('tr', {}, THU_NGAN.map(function (t) { return tao('th', { chu: t }); })));
+    luoiTuan(T.ngay).forEach(function (hang) {
+      bang.appendChild(tao('tr', {}, hang.map(function (n) {
+        if (!n) return tao('td', { lop: 'ngay' });
+        var oNgay = tao('td', { lop: 'ngay' + (n.ghiChu ? ' tet' : '') + (n.ngay === DL.homNay ? ' hom-nay' : ''), chu: ngayNgan(n.ngay) });
+        if (n.ghiChu) oNgay.appendChild(tao('small', { chu: n.ghiChu }));
+        return oNgay;
+      })));
+      bang.appendChild(tao('tr', {}, hang.map(function (n) {
+        if (!n) return tao('td', { lop: 'ten trong' });
+        var doi = n.hienTai !== n.goc;
+        var duocDoi = !T.daKhoa && !n.ghiChu;   // ngày Tết, ngày lễ do khoa phân riêng
+        var loc = bsXem ? (laNgayCua(n, bsXem) ? ' cua-bs' : ' mo-di') : '';
+        var o = tao('td', { lop: 'ten' + (doi ? ' doi' : '') + (n.ghiChu && !doi ? ' tet' : '') + (duocDoi ? ' bam' : '') + (n.ngay === DL.homNay ? ' hom-nay' : '') + loc });
+        var m = /^(Bs\.?\s+)(.+)$/.exec(n.hienTai);
+        if (m) { o.appendChild(tao('span', { lop: 'tt', chu: m[1] })); o.appendChild(document.createTextNode(m[2])); }
+        else o.appendChild(document.createTextNode(n.hienTai));
+        if (doi) o.appendChild(tao('small', { chu: 'gốc: ' + n.goc }));
+        if (n.trai && n.trai !== n.hienTai) o.appendChild(tao('span', { lop: 'trai', chu: 'Trại: ' + n.trai }));
+        if (n.ghiChu) o.setAttribute('title', n.ghiChu + ': khoa phân trực riêng' + (n.trai ? '. Trực cấp cứu ' + n.hienTai + ', trực trại ' + n.trai : ''));
+        if (duocDoi) {
+          o.setAttribute('tabindex', '0');
+          o.setAttribute('role', 'button');
+          o.setAttribute('aria-label', 'Đổi tua ngày ' + ngayDu(n.ngay) + ', ' + n.hienTai);
+          o.addEventListener('click', function () { moDoi(n); });
+          o.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moDoi(n); } });
+        }
+        return o;
+      })));
+    });
+
+    var chuGiai = tao('div', { lop: 'chu-giai' }, [
+      tao('span', {}, [tao('i', { lop: 'o-mau', style: 'background:#bfe3ff' }), document.createTextNode('Ô đã đổi tua')]),
+      tao('span', {}, [tao('i', { lop: 'o-mau', style: 'background:#fff;box-shadow:inset 0 0 0 2px #1b7a34' }), document.createTextNode('Hôm nay')]),
+      T.ngay.some(function (x) { return x.ghiChu; })
+        ? tao('span', {}, [tao('i', { lop: 'o-mau', style: 'background:var(--tet)' }), document.createTextNode('Ngày Tết, ngày lễ: khoa phân trực riêng, không đổi trên trang')]) : null,
+      T.daKhoa ? null : tao('span', { chu: 'Chạm vào tên bác sĩ của ngày cần đổi.' })
+    ]);
+
+    khoi.push(tao('div', { lop: 'the' }, [
+      tao('div', { lop: 'chon-thang' }, [nutTruoc, tao('b', { chu: tenThang(T.thang) }), nutSau]),
+      trangThai, bang, chuGiai, hangChonBs(),
+      tao('div', { lop: 'nut-hang' }, [
+        tao('button', { chu: 'Xem hình lịch tháng này', bam: function () { moHinh(T); } }),
+        tao('button', { chu: 'Tải lại', bam: taiLai })
+      ])
+    ]));
+    if (bsXem) khoi.push(theNgayCuaBs());
+
+    /* hình chốt, đặt ngay trên đầu khi tháng đã khóa */
+    if (T.daKhoa) {
+      var hinh = tao('img', { alt: 'Hình lịch trực ' + tenThang(T.thang) + ' đã chốt', src: veHinh(T) });
+      var the = tao('div', { lop: 'the hinh-chot' }, [
+        tao('h2', { chu: 'Lịch đã chốt' + (T.chotLuc ? ' ngày ' + T.chotLuc : '') }),
+        hinh,
+        tao('p', { chu: 'Nhấn giữ vào hình để lưu hay gửi vào nhóm.' }),
+        tao('div', { lop: 'nut-hang' }, [
+          tao('a', { lop: 'nut', href: hinh.src, download: 'lich-truc-' + T.thang + '.png', chu: 'Tải hình' }),
+          T.pdf ? tao('a', { lop: 'nut', href: T.pdf, target: '_blank', rel: 'noopener', chu: 'Mở bản PDF' }) : null
+        ])
+      ]);
+      khoi.unshift(the);
+    }
+
+    /* nhật ký */
+    var nk = DL.nhatKy.filter(function (x) { return x.thang.indexOf(T.thang) >= 0; });
+    khoi.push(tao('div', { lop: 'the' }, [
+      tao('h2', { chu: 'Nhật ký đổi tua ' + tenThang(T.thang).toLowerCase() }),
+      nk.length
+        ? tao('ul', { lop: 'nhat-ky' }, nk.map(function (x) {
+            return tao('li', {}, [document.createTextNode(x.noiDung), tao('span', { chu: x.luc + ' · người nhập: ' + x.nguoiNhap })]);
+          }))
+        : tao('p', { lop: 'ghi-chu', chu: 'Chưa có lần đổi nào.' })
+    ]));
+
+    /* đăng ký thư điện tử */
+    khoi.push(theVongTruc(T));
+    if (DL.dongBoLich) khoi.push(theDangKyThu());
+
+    goc.replaceChildren.apply(goc, khoi);
+  }
+
+  function chonBacSi(id, boQua, macDinh) {
+    var s = tao('select', { id: id });
+    s.appendChild(tao('option', { value: '', chu: 'Chọn bác sĩ' }));
+    DL.bacSi.forEach(function (b) {
+      if (b.ten === boQua) return;
+      var o = tao('option', { value: b.ten, chu: b.ten });
+      if (b.ten === macDinh) o.selected = true;
+      s.appendChild(o);
+    });
+    return s;
+  }
+
+  /* thẻ vòng trực: bao nhiêu người, thứ tự, tháng đang xem bắt đầu từ ai */
+  function theVongTruc(T) {
+    var soNguoi = DL.bacSi.length;
+    var dau = T.ngay.filter(function (x) { return !x.ghiChu; })[0];
+    return tao('div', { lop: 'the' }, [
+      tao('h2', { chu: 'Vòng trực: ' + soNguoi + ' bác sĩ xoay tua' }),
+      tao('p', { lop: 'ghi-chu', chu: 'Mỗi ngày một bác sĩ trực cấp cứu, lần lượt theo thứ tự dưới đây; hết người thứ ' + soNguoi +
+        ' thì quay lại người thứ nhất, nên cứ ' + soNguoi + ' ngày mỗi người trực một lần. Ngày Tết, ngày lễ do khoa phân riêng, vòng tạm dừng rồi đi tiếp.' }),
+      tao('ol', { lop: 'vong' }, DL.bacSi.map(function (b) {
+        return tao('li', { lop: 'bam' + (b.ten === bsXem ? ' chon' : ''), chu: b.ten, title: 'Xem các ngày trực của ' + b.ten, bam: function () { chonBsXem(b.ten); } });
+      })),
+      dau ? tao('p', { lop: 'ghi-chu', chu: tenThang(T.thang) + ' bắt đầu vòng từ ' + dau.goc + ' (ngày ' + ngayNgan(dau.ngay) + ').' }) : null
+    ]);
+  }
+
+  function theDangKyThu() {
+    var daCo = DL.bacSi.filter(function (b) { return b.coThu; }).map(function (b) { return b.ten; });
+    var chon = chonBacSi('thuTen', null, bsXem || nho('nguoiNhap'));   // đang xem ai thì chọn sẵn người đó
+    var o = tao('input', { type: 'email', id: 'thuDiaChi', placeholder: 'ten@gmail.com', autocomplete: 'email' });
+    var ma = DL.canMa ? tao('input', { type: 'password', id: 'thuMa', placeholder: 'Mã của khoa', autocomplete: 'off' }) : null;
+    var loi = tao('div', { lop: 'bao-loi' });
+    var nut = tao('button', { lop: 'chinh', chu: 'Lưu' });
+    nut.addEventListener('click', function () {
+      loi.classList.remove('hien');
+      if (!chon.value) { loi.textContent = 'Chưa chọn bác sĩ.'; loi.classList.add('hien'); return; }
+      nut.disabled = true;
+      goiMay('dangKyThu', { ten: chon.value, thu: o.value, ma: ma ? ma.value : '' }, function (dl) {
+        baoNhanh(o.value ? 'Đã lưu. Ngày trực sẽ vào lịch của ' + chon.value + '.' : 'Đã bỏ nhận lịch của ' + chon.value + '.');
+        nhanDuLieu(dl);
+      }, function (m) { nut.disabled = false; loi.textContent = m; loi.classList.add('hien'); });
+    });
+    return tao('div', { lop: 'the' }, [
+      tao('h2', { chu: 'Nhận ngày trực vào lịch cá nhân' }),
+      tao('p', { lop: 'ghi-chu', chu: 'Không bắt buộc. Bác sĩ nào để lại thư điện tử thì ngày trực tự vào lịch Google của người đó; đổi tua thì lịch đổi theo. Để trống ô thư rồi bấm Lưu là bỏ nhận.' }),
+      tao('label', { for: 'thuTen', chu: 'Bác sĩ' }), chon,
+      tao('label', { for: 'thuDiaChi', chu: 'Thư điện tử' }), o,
+      ma ? tao('label', { for: 'thuMa', chu: 'Mã của khoa' }) : null, ma,
+      loi,
+      tao('div', { lop: 'nut-hang' }, [nut]),
+      tao('p', { lop: 'ghi-chu', chu: daCo.length ? 'Đang nhận lịch: ' + daCo.join(', ') + '.' : 'Chưa có bác sĩ nào đăng ký.' })
+    ]);
+  }
+
+  function taiLai() {
+    goiMay('layDuLieu', undefined, function (dl) { nhanDuLieu(dl); baoNhanh('Đã tải lịch mới nhất.'); },
+      function (m) { baoNhanh('Không tải được: ' + m); });
+  }
+
+  /* ---------- hộp đổi tua ---------- */
+  function dongMan(id) { $(id).classList.remove('hien'); }
+
+  function moDoi(n) {
+    var hop = $('hopDoi'), kieu = 'doi';
+    var chonNgay = tao('select', { id: 'doiNgay2' });
+    chonNgay.appendChild(tao('option', { value: '', chu: 'Chọn ngày muốn đổi sang' }));
+    DL.thang.forEach(function (T) {
+      if (T.daKhoa) return;
+      var nhom = tao('optgroup', { label: tenThang(T.thang) });
+      T.ngay.forEach(function (x) {
+        if (x.ngay === n.ngay || x.hienTai === n.hienTai || x.ghiChu) return;
+        nhom.appendChild(tao('option', { value: x.ngay, 'data-ten': x.hienTai, chu: thuCua(x.ngay) + ' ' + ngayNgan(x.ngay) + ' · ' + x.hienTai }));
+      });
+      if (nhom.children.length) chonNgay.appendChild(nhom);
+    });
+    var chonThay = chonBacSi('doiNguoiThay', n.hienTai, null);
+    var chonNhap = chonBacSi('doiNguoiNhap', null, nho('nguoiNhap'));
+    var oMa = DL.canMa ? tao('input', { type: 'password', id: 'doiMa', placeholder: 'Mã của khoa', autocomplete: 'off' }) : null;
+    var dongY = tao('input', { type: 'checkbox', id: 'doiDongY' });
+    var loi = tao('div', { lop: 'bao-loi' });
+    // Thư của người kia: không bắt buộc. Người kia = người không phải người nhập (Code.gs tính y như vậy).
+    var oThuKia = tao('input', { type: 'email', id: 'doiThuKia', placeholder: 'Không bắt buộc', autocomplete: 'off' });
+    var nhanThuKia = tao('label', { for: 'doiThuKia' });
+    var ghiChuThuKia = tao('p', { lop: 'ghi-chu' });
+    function tenNguoiKia() {
+      var t2 = kieu === 'doi'
+        ? (chonNgay.value ? chonNgay.options[chonNgay.selectedIndex].getAttribute('data-ten') : '')
+        : chonThay.value;
+      return chonNhap.value === t2 ? n.hienTai : t2;
+    }
+    function capNhatThuKia() {
+      var k = tenNguoiKia();
+      var bs = DL.bacSi.filter(function (b) { return b.ten === k; })[0];
+      nhanThuKia.textContent = 'Thư điện tử của ' + (k || 'người kia') + ' (không bắt buộc)';
+      ghiChuThuKia.textContent = !k ? 'Chọn ngày đổi hay người trực thay trước.'
+        : 'Điền thì ' + k + ' nhận thư báo lần đổi này.' +
+          (bs && bs.coThu ? '' : (DL.dongBoLich ? ' ' + k + ' chưa đăng ký thư nên địa chỉ này được lưu để ngày trực tự vào lịch Google của ' + k + '.' : ''));
+    }
+    [chonNgay, chonThay, chonNhap].forEach(function (s) { s.addEventListener('change', capNhatThuKia); });
+
+    var khoiDoi = tao('div', {}, [tao('label', { for: 'doiNgay2', chu: n.hienTai + ' đổi sang trực ngày' }), chonNgay]);
+    var khoiThay = tao('div', { style: 'display:none' }, [tao('label', { for: 'doiNguoiThay', chu: 'Bác sĩ trực thay ngày ' + ngayNgan(n.ngay) }), chonThay]);
+    var nutDoi = tao('button', { lop: 'dang-chon', chu: 'Hai người đổi ngày' });
+    var nutThay = tao('button', { chu: 'Nhờ trực thay' });
+    function chonKieu(k) {
+      kieu = k;
+      nutDoi.className = k === 'doi' ? 'dang-chon' : '';
+      nutThay.className = k === 'thay' ? 'dang-chon' : '';
+      khoiDoi.style.display = k === 'doi' ? '' : 'none';
+      khoiThay.style.display = k === 'thay' ? '' : 'none';
+      capNhatThuKia();
+    }
+    nutDoi.addEventListener('click', function () { chonKieu('doi'); });
+    nutThay.addEventListener('click', function () { chonKieu('thay'); });
+
+    var nutXong = tao('button', { lop: 'chinh', chu: 'Xác nhận đổi' });
+    nutXong.addEventListener('click', function () {
+      function bao(m) { loi.textContent = m; loi.classList.add('hien'); }
+      loi.classList.remove('hien');
+      var yc = { kieu: kieu, ngay1: n.ngay, ten1: n.hienTai, nguoiNhap: chonNhap.value, ma: oMa ? oMa.value : '', thuNguoiKia: oThuKia.value.trim() };
+      if (kieu === 'doi') {
+        if (!chonNgay.value) return bao('Chưa chọn ngày muốn đổi sang.');
+        yc.ngay2 = chonNgay.value;
+        yc.ten2 = chonNgay.options[chonNgay.selectedIndex].getAttribute('data-ten');
+      } else {
+        if (!chonThay.value) return bao('Chưa chọn bác sĩ trực thay.');
+        yc.nguoiThay = chonThay.value;
+      }
+      if (!chonNhap.value) return bao('Chưa chọn người nhập.');
+      if (yc.thuNguoiKia && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(yc.thuNguoiKia)) return bao('Thư điện tử của người kia chưa đúng.');
+      if (!dongY.checked) return bao('Cần báo với bác sĩ có tên trong lịch và được đồng ý trước khi đổi.');
+      nho('nguoiNhap', chonNhap.value);
+      nutXong.disabled = true;
+      nutXong.textContent = 'Đang lưu…';
+      goiMay('doiTua', yc, function (dl) {
+        dongMan('manDoi');
+        nhanDuLieu(dl);
+        var them = dl.baoThu && dl.baoThu.indexOf('gui') === 0 ? ' Đã gửi thư báo cho ' + dl.nguoiKia + '.'
+          : (yc.thuNguoiKia ? ' Chưa gửi được thư báo cho ' + dl.nguoiKia + '.' : '');
+        baoNhanh('Đã đổi tua. Ô vừa đổi có nền xanh.' + them);
+      }, function (m) {
+        nutXong.disabled = false;
+        nutXong.textContent = 'Xác nhận đổi';
+        bao(m);
+      });
+    });
+
+    hop.replaceChildren(
+      tao('h2', { chu: thuCua(n.ngay) + ', ngày ' + ngayDu(n.ngay) }),
+      tao('p', { lop: 'phu' }, [
+        document.createTextNode('Đang trực: ' + n.hienTai + (n.hienTai !== n.goc ? ' (lịch gốc: ' + n.goc + ')' : '') + '. '),
+        tao('a', { href: '#', chu: 'Xem các ngày trực của ' + n.hienTai, bam: function (e) { e.preventDefault(); dongMan('manDoi'); bsXem = ''; chonBsXem(n.hienTai); } })
+      ]),
+      tao('div', { lop: 'lua-chon' }, [nutDoi, nutThay]),
+      khoiDoi, khoiThay,
+      tao('label', { for: 'doiNguoiNhap', chu: 'Người nhập' }), chonNhap,
+      nhanThuKia, oThuKia, ghiChuThuKia,
+      oMa ? tao('label', { for: 'doiMa', chu: 'Mã của khoa' }) : document.createTextNode(''),
+      oMa || document.createTextNode(''),
+      tao('label', { lop: 'dong-y', for: 'doiDongY' }, [dongY, tao('span', { chu: 'Tôi đã báo với bác sĩ có tên trong lịch và hai bên đồng ý đổi.' })]),
+      loi,
+      tao('div', { lop: 'nut-hang' }, [
+        nutXong,
+        tao('button', { chu: 'Thôi', bam: function () { dongMan('manDoi'); } })
+      ])
+    );
+    capNhatThuKia();
+    $('manDoi').classList.add('hien');
+  }
+
+  /* ---------- hình lịch (vẽ bằng canvas, giống bảng lịch giấy) ---------- */
+  function veHinh(T) {
+    var tuan = luoiTuan(T.ngay);
+    var R = 1400, le = 40, cot = (R - le * 2) / 7;
+    var caoDau = 150, caoThu = 44, caoNgay = 52, caoTen = 66, caoCuoi = 120;
+    var C = caoDau + caoThu + tuan.length * (caoNgay + caoTen) + caoCuoi;
+    var cv = document.createElement('canvas');
+    cv.width = R; cv.height = C;
+    var g = cv.getContext('2d');
+    var phong = 'Arial, Helvetica, sans-serif';
+    g.fillStyle = '#fff'; g.fillRect(0, 0, R, C);
+    g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = 'bold 32px ' + phong;
+    g.fillText(DL.tieuDe, R / 2, 52);
+    g.font = 'bold 28px ' + phong;
+    g.fillText(('Tháng ' + (+T.thang.slice(5)) + ' năm ' + T.thang.slice(0, 4)).toUpperCase(), R / 2, 104);
+
+    var y = caoDau;
+    g.font = 'bold 22px ' + phong;
+    THU.slice(1).concat(THU[0]).forEach(function (t, i) {
+      g.fillStyle = '#14294b'; g.fillRect(le + i * cot, y, cot, caoThu);
+      g.fillStyle = '#fff'; g.fillText(t, le + i * cot + cot / 2, y + caoThu / 2);
+    });
+    y += caoThu;
+    g.lineWidth = 2; g.strokeStyle = '#000';
+    tuan.forEach(function (hang) {
+      hang.forEach(function (n, i) {
+        var x = le + i * cot;
+        g.fillStyle = n && n.ghiChu ? '#e8483a' : '#ffef5a'; g.fillRect(x, y, cot, caoNgay);
+        g.strokeRect(x, y, cot, caoNgay);
+        var doi = n && n.hienTai !== n.goc;
+        g.fillStyle = doi ? '#bfe3ff' : '#fff'; g.fillRect(x, y + caoNgay, cot, caoTen);
+        g.strokeRect(x, y + caoNgay, cot, caoTen);
+        if (!n) return;
+        g.fillStyle = n.ghiChu ? '#fff' : '#000';
+        if (n.ghiChu) {
+          g.font = 'bold 22px ' + phong;
+          g.fillText(ngayNgan(n.ngay), x + cot / 2, y + 16);
+          g.font = 'bold 18px ' + phong;
+          g.fillText('(' + n.ghiChu + ')', x + cot / 2, y + 38);
+        } else {
+          g.font = 'bold 26px ' + phong;
+          g.fillText(ngayNgan(n.ngay), x + cot / 2, y + caoNgay / 2);
+        }
+        g.fillStyle = '#000';
+        g.font = 'bold 24px ' + phong;
+        if (n.trai && n.trai !== n.hienTai) {
+          g.font = 'bold 21px ' + phong;
+          g.fillText(n.hienTai, x + cot / 2, y + caoNgay + caoTen / 2 - 14);
+          g.font = '18px ' + phong; g.fillStyle = '#33475f';
+          g.fillText('Trại: ' + n.trai, x + cot / 2, y + caoNgay + caoTen / 2 + 16);
+        } else if (doi) {
+          g.fillText(n.hienTai, x + cot / 2, y + caoNgay + caoTen / 2 - 11);
+          g.font = '16px ' + phong; g.fillStyle = '#33475f';
+          g.fillText('gốc: ' + n.goc, x + cot / 2, y + caoNgay + caoTen / 2 + 17);
+        } else {
+          g.fillText(n.hienTai, x + cot / 2, y + caoNgay + caoTen / 2);
+        }
+      });
+      y += caoNgay + caoTen;
+    });
+
+    g.textAlign = 'left'; g.fillStyle = '#000'; g.font = '20px ' + phong;
+    g.fillStyle = '#bfe3ff'; g.fillRect(le, y + 30, 26, 26); g.strokeRect(le, y + 30, 26, 26);
+    g.fillStyle = '#000'; g.fillText('Ô nền xanh: đã đổi tua', le + 38, y + 44);
+    if (T.ngay.some(function (x) { return x.ghiChu; })) {
+      g.fillStyle = '#e8483a'; g.fillRect(le + 300, y + 30, 26, 26); g.strokeRect(le + 300, y + 30, 26, 26);
+      g.fillStyle = '#000'; g.fillText('Ngày Tết, ngày lễ', le + 338, y + 44);
+    }
+    g.fillText(T.daKhoa ? 'Đã chốt' + (T.chotLuc ? ' ngày ' + T.chotLuc : '') : 'Chưa chốt, xem ngày ' + ngayDu(DL.homNay), le, y + 84);
+    g.textAlign = 'center'; g.font = 'bold 24px ' + phong;
+    g.fillText(DL.dongKy, R - le - cot * 1.5, y + 44);
+    return cv.toDataURL('image/png');
+  }
+
+  function moHinh(T) {
+    var src = veHinh(T);
+    $('hopHinh').replaceChildren(
+      tao('h2', { chu: 'Hình lịch ' + tenThang(T.thang).toLowerCase() }),
+      tao('p', { lop: 'phu', chu: T.daKhoa ? 'Bản đã chốt.' : 'Tháng này chưa khóa, lịch còn có thể đổi.' }),
+      tao('div', { lop: 'hinh-chot', style: 'margin-top:8px' }, [
+        tao('img', { src: src, alt: 'Hình lịch trực ' + tenThang(T.thang) }),
+        tao('p', { chu: 'Nhấn giữ vào hình để lưu hay gửi vào nhóm.' })
+      ]),
+      tao('div', { lop: 'nut-hang' }, [
+        tao('a', { lop: 'nut', href: src, download: 'lich-truc-' + T.thang + '.png', chu: 'Tải hình' }),
+        tao('button', { chu: 'Đóng', bam: function () { dongMan('manHinh'); } })
+      ])
+    );
+    $('manHinh').classList.add('hien');
+  }
+
+  ['manDoi', 'manHinh'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) { if (e.target === $(id)) dongMan(id); });
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dongMan('manDoi'); dongMan('manHinh'); } });
+
+  goiMay('layDuLieu', undefined, nhanDuLieu, function (m) {
+    $('noiDung').replaceChildren(tao('div', { lop: 'dang-tai', chu: 'Không tải được lịch: ' + m }));
+  });
+})();
+</script>
+</body>
+</html>
