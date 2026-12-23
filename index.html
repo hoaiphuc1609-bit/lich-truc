@@ -633,6 +633,13 @@
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { dongMan('manDoi'); dongMan('manHinh'); } });
 
+  // Tạm đóng: trang mở từ GitHub Pages chỉ hiện một dòng báo, không gọi máy chủ.
+  // Mở lại cho khoa thì đổi TAM_DONG thành false (cùng lúc đổi quyền ứng dụng web về ANYONE_ANONYMOUS).
+  var TAM_DONG = true;
+  if (TAM_DONG && !(window.google && google.script && google.script.run)) {
+    $('noiDung').replaceChildren(tao('div', { lop: 'dang-tai', chu: 'Trang lịch trực đang tạm đóng. Khi mở lại, link này dùng như cũ.' }));
+    return;
+  }
   goiMay('layDuLieu', undefined, nhanDuLieu, function (m) {
     $('noiDung').replaceChildren(tao('div', { lop: 'dang-tai', chu: 'Không tải được lịch: ' + m }));
   });
